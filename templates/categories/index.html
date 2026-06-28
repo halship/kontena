@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% block title %}カテゴリ{% endblock %}
+{% block heading %}カテゴリ管理{% endblock %}
+
+{% block content %}
+<style>
+  .page-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 16px;
+  }
+
+  /* Add form */
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: #3b82f6; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-sm { padding: 5px 12px; font-size: 13px; }
+  .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fecaca; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 12px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  tbody tr { border-bottom: 1px solid #f1f5f9; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody td { padding: 12px; font-size: 14px; color: #334155; }
+  .td-actions { display: flex; gap: 6px; align-items: center; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 0;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+</style>
+
+<div class="page-grid">
+  <!-- 追加フォーム -->
+  <div class="card">
+    <div class="card-title">新しいカテゴリを追加</div>
+    <form class="add-form" method="post" action="/categories">
+      <input
+        class="form-input"
+        type="text"
+        name="name"
+        placeholder="カテゴリ名"
+        required
+        maxlength="100"
+        autocomplete="off"
+      >
+      <button class="btn btn-primary" type="submit">追加する</button>
+    </form>
+  </div>
+
+  <!-- カテゴリ一覧 -->
+  <div class="card">
+    <div class="card-title">カテゴリ一覧（{{ categories.len() }} 件）</div>
+    {% if categories.is_empty() %}
+    <div class="empty-state">カテゴリがまだありません</div>
+    {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>名前</th>
+          <th>アイテム数</th>
+          <th>作成日時</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td>{{ cat.name }}</td>
+          <td><span class="badge">{{ cat.item_count }}</span></td>
+          <td>{{ cat.created_at }}</td>
+          <td>
+            <div class="td-actions">
+              <a href="/categories/{{ cat.id }}/edit">
+                <button class="btn btn-sm btn-secondary" type="button">編集</button>
+              </a>
+              <form method="post" action="/categories/{{ cat.id }}/delete"
+                    onsubmit="return confirm('「{{ cat.name }}」を削除しますか？\nこのカテゴリに属するアイテムのカテゴリはなしになります。')">
+                <button class="btn btn-sm btn-danger" type="submit">削除</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

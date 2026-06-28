@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block title %}カテゴリ編集{% endblock %}
+{% block heading %}カテゴリ編集{% endblock %}
+
+{% block content %}
+<style>
+  .edit-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 400px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: #3b82f6; }
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-secondary:hover { background: #e2e8f0; }
+</style>
+
+<div class="edit-card">
+  <form method="post" action="/categories/{{ category_id }}/edit">
+    <div class="form-group">
+      <label class="form-label" for="name">カテゴリ名</label>
+      <input
+        class="form-input"
+        id="name"
+        type="text"
+        name="name"
+        value="{{ category_name }}"
+        required
+        maxlength="100"
+        autocomplete="off"
+      >
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">保存する</button>
+      <a class="btn btn-secondary" href="/categories">キャンセル</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

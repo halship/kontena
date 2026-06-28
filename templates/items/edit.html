@@ -1,0 +1,144 @@
+{% extends "layout.html" %}
+{% block title %}アイテム編集{% endblock %}
+{% block heading %}アイテム編集{% endblock %}
+
+{% block content %}
+<style>
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+  .breadcrumb a { color: #2563eb; text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .edit-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 480px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px; }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: #3b82f6; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-actions { display: flex; gap: 8px; margin-top: 20px; }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  .storage-qty-list {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .storage-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 8px;
+  }
+  .storage-qty-row:last-child { border-bottom: none; }
+  .storage-qty-name { font-size: 13px; color: #334155; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qty-input {
+    width: 72px;
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: right;
+    outline: none;
+    flex-shrink: 0;
+    transition: border-color 0.15s;
+  }
+  .qty-input:focus { border-color: #3b82f6; }
+  .qty-input.has-value { border-color: #22c55e; background: #f0fdf4; }
+  .form-hint { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  .no-storage-hint { font-size: 13px; color: #94a3b8; }
+</style>
+
+<div class="breadcrumb">
+  <a href="/items">アイテム一覧</a>
+  <span>›</span>
+  <a href="/items/{{ item_id }}">{{ item_name }}</a>
+  <span>›</span>
+  <span>編集</span>
+</div>
+
+<div class="edit-card">
+  <form method="post" action="/items/{{ item_id }}/edit">
+    <div class="form-group">
+      <label class="form-label" for="name">アイテム名 *</label>
+      <input class="form-input" id="name" type="text" name="name"
+             value="{{ item_name }}" required maxlength="100">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="detail">詳細</label>
+      <textarea class="form-textarea" id="detail" name="detail" maxlength="500">{% if let Some(d) = item_detail.as_ref() %}{{ d }}{% endif %}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="category_id">カテゴリ</label>
+      <select class="form-select" id="category_id" name="category_id">
+        <option value=""{% if current_category_id == 0 %} selected{% endif %}>カテゴリなし</option>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}"{% if cat.id == current_category_id %} selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">格納先ストレージ</label>
+      {% if storages.is_empty() %}
+      <div class="no-storage-hint">ストレージが登録されていません</div>
+      {% else %}
+      <div class="storage-qty-list">
+        {% for s in storages %}
+        <div class="storage-qty-row">
+          <span class="storage-qty-name">{{ s.label }}</span>
+          <input class="qty-input{% if s.current_qty > 0 %} has-value{% endif %}"
+                 type="number" name="qty_{{ s.id }}" min="0" value="{{ s.current_qty }}">
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-hint">0 にすると格納先から外れます</div>
+      {% endif %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">保存する</button>
+      <a class="btn btn-secondary" href="/items/{{ item_id }}">キャンセル</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

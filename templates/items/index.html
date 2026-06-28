@@ -1,0 +1,215 @@
+{% extends "layout.html" %}
+{% block title %}アイテム{% endblock %}
+{% block heading %}アイテム管理{% endblock %}
+
+{% block content %}
+<style>
+  .page-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .card-title { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 4px; }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: #3b82f6; }
+  .form-textarea { resize: vertical; min-height: 64px; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; width: 100%; margin-top: 4px; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-sm { padding: 5px 12px; font-size: 13px; }
+  .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fecaca; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 12px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  tbody tr { border-bottom: 1px solid #f1f5f9; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody td { padding: 12px; font-size: 14px; color: #334155; }
+  .td-actions { display: flex; gap: 6px; align-items: center; }
+
+  .item-link { color: #2563eb; text-decoration: none; font-weight: 500; }
+  .item-link:hover { text-decoration: underline; }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
+  .badge-blue   { background: #eff6ff; color: #2563eb; }
+  .badge-green  { background: #f0fdf4; color: #16a34a; }
+  .badge-purple { background: #faf5ff; color: #9333ea; }
+
+  .empty-state { text-align: center; padding: 32px 0; color: #94a3b8; font-size: 14px; }
+
+  .storage-section-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .storage-qty-list {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 4px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .storage-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 8px;
+  }
+  .storage-qty-row:last-child { border-bottom: none; }
+  .storage-qty-name { font-size: 13px; color: #334155; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qty-input {
+    width: 64px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: right;
+    outline: none;
+    flex-shrink: 0;
+    transition: border-color 0.15s;
+  }
+  .qty-input:focus { border-color: #3b82f6; }
+  .form-hint { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+  .no-storage-hint { font-size: 12px; color: #94a3b8; padding: 8px 0; }
+</style>
+
+<div class="page-grid">
+  <!-- 追加フォーム -->
+  <div class="card">
+    <div class="card-title">新しいアイテムを追加</div>
+    <form method="post" action="/items">
+      <div class="form-group">
+        <label class="form-label" for="name">アイテム名 *</label>
+        <input class="form-input" id="name" type="text" name="name"
+               placeholder="例：充電ケーブル" required maxlength="100" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="detail">詳細</label>
+        <textarea class="form-textarea" id="detail" name="detail"
+                  placeholder="任意の詳細メモ" maxlength="500"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category_id">カテゴリ</label>
+        <select class="form-select" id="category_id" name="category_id">
+          <option value="">カテゴリなし</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="storage-section-label">格納先ストレージ</div>
+        {% if storages.is_empty() %}
+        <div class="no-storage-hint">ストレージが登録されていません</div>
+        {% else %}
+        <div class="storage-qty-list">
+          {% for s in storages %}
+          <div class="storage-qty-row">
+            <span class="storage-qty-name">{{ s.label }}</span>
+            <input class="qty-input" type="number" name="qty_{{ s.id }}" min="0" value="0">
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-hint">数量を 1 以上にすると格納先として登録されます</div>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary" type="submit">追加する</button>
+    </form>
+  </div>
+
+  <!-- 一覧 -->
+  <div class="card">
+    <div class="card-title">アイテム一覧（{{ items.len() }} 件）</div>
+    {% if items.is_empty() %}
+    <div class="empty-state">アイテムがまだありません</div>
+    {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>アイテム名</th>
+          <th>カテゴリ</th>
+          <th>収納先</th>
+          <th>数量</th>
+          <th>作成日時</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><a class="item-link" href="/items/{{ item.id }}">{{ item.name }}</a></td>
+          <td>
+            {% if let Some(cat) = item.category_name.as_ref() %}
+            <span class="badge badge-purple">{{ cat }}</span>
+            {% else %}
+            <span style="color:#cbd5e1;">—</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-blue">{{ item.storage_count }} 箇所</span></td>
+          <td><span class="badge badge-green">{{ item.total_quantity }} 個</span></td>
+          <td>{{ item.created_at }}</td>
+          <td>
+            <div class="td-actions">
+              <a href="/items/{{ item.id }}/edit">
+                <button class="btn btn-sm btn-secondary" type="button">編集</button>
+              </a>
+              <form method="post" action="/items/{{ item.id }}/delete"
+                    onsubmit="return confirm('「{{ item.name }}」を削除しますか？\n全ストレージからも削除されます。')">
+                <button class="btn btn-sm btn-danger" type="submit">削除</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

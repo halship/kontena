@@ -1,0 +1,225 @@
+{% extends "layout.html" %}
+{% block title %}{{ storage_label }}{% endblock %}
+{% block heading %}{{ storage_label }}{% endblock %}
+
+{% block content %}
+<style>
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+  .breadcrumb a { color: #2563eb; text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .info-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .info-desc { font-size: 14px; color: #64748b; margin-top: 6px; }
+  .info-meta { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+  .info-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; }
+  .card-title { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 4px; }
+  .form-select, .form-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .form-select:focus, .form-input:focus { border-color: #3b82f6; }
+
+  .btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; width: 100%; justify-content: center; margin-top: 4px; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-ghost { background: none; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-ghost:hover { background: #f1f5f9; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  tbody tr { border-bottom: 1px solid #f1f5f9; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody td { padding: 10px; font-size: 14px; color: #334155; vertical-align: middle; }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
+  .badge-gray   { background: #f1f5f9; color: #64748b; }
+
+  .qty-form { display: flex; gap: 4px; align-items: center; }
+  .qty-field {
+    width: 64px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .qty-field:focus { border-color: #3b82f6; }
+
+  .item-link { color: #2563eb; text-decoration: none; }
+  .item-link:hover { text-decoration: underline; }
+
+  .empty-state { text-align: center; padding: 32px 0; color: #94a3b8; font-size: 14px; }
+  .no-item-hint { font-size: 13px; color: #94a3b8; }
+</style>
+
+<div class="breadcrumb">
+  <a href="/storages">ストレージ一覧</a>
+  <span>›</span>
+  <span>{{ storage_label }}</span>
+</div>
+
+<!-- ストレージ情報 -->
+<div class="info-card">
+  <div>
+    <div style="font-size:16px; font-weight:600; color:#0f172a;">{{ storage_label }}</div>
+    {% if let Some(desc) = storage_description.as_ref() %}
+    <div class="info-desc">{{ desc }}</div>
+    {% endif %}
+    <div class="info-meta">作成日時：{{ storage_created_at }}</div>
+  </div>
+  <div class="info-actions">
+    <a class="btn btn-secondary" href="/storages/{{ storage_id }}/edit">編集</a>
+    <form method="post" action="/storages/{{ storage_id }}/delete"
+          onsubmit="return confirm('「{{ storage_label }}」を削除しますか？\n中のアイテム情報もすべて削除されます。')">
+      <button class="btn btn-danger" type="submit">削除</button>
+    </form>
+  </div>
+</div>
+
+<div class="bottom-grid">
+  <!-- アイテム追加フォーム -->
+  <div class="card">
+    <div class="card-title">アイテムを追加</div>
+    {% if addable_items.is_empty() %}
+    <div class="no-item-hint">
+      {% if items.is_empty() %}
+      登録済みアイテムがありません
+      {% else %}
+      全アイテムが格納済みです
+      {% endif %}
+    </div>
+    {% else %}
+    <form method="post" action="/storages/{{ storage_id }}/items">
+      <div class="form-group">
+        <label class="form-label" for="item_id">アイテム</label>
+        <select class="form-select" id="item_id" name="item_id" required>
+          <option value="">選択してください</option>
+          {% for item in addable_items %}
+          <option value="{{ item.id }}">{{ item.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="quantity">数量</label>
+        <input class="form-input" id="quantity" type="number" name="quantity"
+               value="1" min="1" required>
+      </div>
+      <button class="btn btn-primary" type="submit">追加する</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- 収納アイテム一覧 -->
+  <div class="card">
+    <div class="card-title">収納アイテム（{{ items.len() }} 種）</div>
+    {% if items.is_empty() %}
+    <div class="empty-state">このストレージにはまだアイテムがありません</div>
+    {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>アイテム名</th>
+          <th>カテゴリ</th>
+          <th>数量</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><a class="item-link" href="/items/{{ item.item_id }}">{{ item.item_name }}</a></td>
+          <td>
+            {% if let Some(cat) = item.category_name.as_ref() %}
+            <span class="badge badge-gray">{{ cat }}</span>
+            {% else %}
+            <span style="color:#cbd5e1;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <form class="qty-form" method="post"
+                  action="/storages/{{ storage_id }}/items/{{ item.item_id }}/quantity">
+              <input class="qty-field" type="number" name="quantity"
+                     value="{{ item.quantity }}" min="1" required>
+              <button class="btn btn-sm btn-ghost" type="submit">更新</button>
+            </form>
+          </td>
+          <td>
+            <form method="post"
+                  action="/storages/{{ storage_id }}/items/{{ item.item_id }}/delete"
+                  onsubmit="return confirm('「{{ item.item_name }}」をこのストレージから取り除きますか？')">
+              <button class="btn btn-sm btn-danger" type="submit">削除</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
